@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนผังจองโต๊ะ Sport Night Party นักกีฬาในฝัน</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,700;0,800;1,700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #060b1e;
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 85% 0%, rgba(219, 39, 119, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.2) 0%, transparent 50%),
+                linear-gradient(180deg, #070d24 0%, #0b1536 55%, #060b1e 100%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+        }
+        .font-sport {
+            font-family: 'Kanit', 'Prompt', sans-serif;
+        }
+
+        /* ===== Splash Screen (Sport Stadium Neon) ===== */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090e26 55%, #030712 100%);
+            opacity: 1;
+            transition: opacity 0.7s ease;
+            overflow: hidden;
+        }
+        #splashScreen.splash-hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #splashSparkle {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #splashScreen img,
+        #splashScreen .splash-loader {
+            position: relative;
+            z-index: 1;
+        }
+        #splashScreen img {
+            width: calc(100% - 24px);
+            height: calc(100vh - 90px);
+            height: calc(100dvh - 90px);
+            max-width: 1400px;
+            object-fit: contain;
+        }
+        #splashScreen.splash-waiting img {
+            height: calc(100vh - 200px);
+            height: calc(100dvh - 200px);
+        }
+        @media (min-width: 768px) {
+            #splashScreen.splash-waiting img {
+                height: calc(100vh - 230px);
+                height: calc(100dvh - 230px);
+            }
+        }
+        .splash-loader {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #bae6fd;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        .splash-spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(56, 189, 248, 0.25);
+            border-top-color: #facc15;
+            border-radius: 50%;
+            animation: splashSpin 0.8s linear infinite;
+        }
+        @keyframes splashSpin {
+            to { transform: rotate(360deg); }
+        }
+        .splash-countdown {
+            position: relative;
+            z-index: 1;
+            margin-top: 14px;
+            text-align: center;
+            color: #e0f2fe;
+            padding: 0 12px;
+        }
+        .splash-countdown .cd-title { font-size: 0.85rem; letter-spacing: 0.3px; margin-bottom: 10px; }
+        .splash-countdown .cd-title strong { color: #facc15; font-weight: 600; }
+        .splash-countdown .cd-boxes { display: flex; justify-content: center; gap: 8px; }
+        .splash-countdown .cd-box {
+            min-width: 58px;
+            padding: 8px 6px 6px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(15, 23, 42, 0.7);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+        }
+        .splash-countdown .cd-box span { display: block; font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: #facc15; font-variant-numeric: tabular-nums; }
+        .splash-countdown .cd-box small { font-size: 0.7rem; color: #93c5fd; }
+        .splash-countdown .cd-open { font-size: 1.1rem; font-weight: 600; color: #4ade80; }
+        @media (min-width: 768px) {
+            .splash-countdown .cd-title { font-size: 1rem; }
+            .splash-countdown .cd-box { min-width: 78px; padding: 10px 8px 8px; }
+            .splash-countdown .cd-box span { font-size: 2.3rem; }
+        }
+
+        .zone-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
+        }
+        @media (min-width: 1024px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            .zone-scroll {
+                overflow-y: auto;
+            }
+        }
+
+        /* ===== Sport Header Banner ===== */
+        .sport-header {
+            background: linear-gradient(120deg, #0c1445 0%, #1d4ed8 42%, #7e22ce 78%, #be185d 100%);
+            border-bottom: 3px solid #facc15;
+            box-shadow: 0 6px 28px rgba(37, 99, 235, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        .sport-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.04) 0px,
+                rgba(255, 255, 255, 0.04) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            pointer-events: none;
+        }
+
+        /* ===== Zone Card (Glassmorphism Stadium Panel) ===== */
+        .zone-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* ===== โต๊ะกลม (Sport Style) ===== */
+        .table-round {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+            border: 3px solid #38bdf8;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e0f2fe 100%);
+            color: #0f172a;
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3);
+            overflow: hidden;
+            padding: 4px;
+            animation: tablePopIn 0.4s ease backwards;
+        }
+        @media (min-width: 768px) {
+            .table-round {
+                width: 98px;
+                height: 98px;
+            }
+        }
+        .table-round:hover {
+            transform: translateY(-5px) scale(1.07);
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.75);
+            border-color: #7dd3fc;
+        }
+        .table-round:active {
+            transform: scale(0.95);
+        }
+
+        /* โต๊ะจองบางส่วน */
+        .table-partial {
+            background: radial-gradient(circle at 30% 30%, #fef9c3 0%, #fde047 100%);
+            border-color: #f59e0b;
+            color: #451a03;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+        .table-partial:hover {
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.8);
+            border-color: #fef08a;
+        }
+
+        /* โต๊ะเต็มแล้ว */
+        .table-full {
+            background: linear-gradient(145deg, #1e293b 0%, #334155 100%);
+            border-color: #64748b;
+            color: #cbd5e1;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+        .table-full:hover {
+            border-color: #94a3b8;
+            box-shadow: 0 6px 14px rgba(100, 116, 139, 0.35);
+        }
+
+        /* โต๊ะ R1 ผู้บริหาร (Executive / VIP Sport Medal) */
+        .table-exec {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #1d4ed8 100%);
+            border: 3px solid #facc15;
+            color: #fef08a;
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+            padding: 4px;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+            animation: tablePopIn 0.4s ease backwards;
+        }
+        @media (min-width: 768px) {
+            .table-exec {
+                width: 98px;
+                height: 98px;
+            }
+        }
+        .table-exec:hover {
+            transform: translateY(-5px) scale(1.07);
+            box-shadow: 0 0 28px rgba(250, 204, 21, 0.85);
+        }
+        .table-exec:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes tablePopIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes tableUpdatedPulse {
+            0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85); }
+            70% { box-shadow: 0 0 0 16px rgba(56, 189, 248, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+        .table-just-updated { animation: tableUpdatedPulse 1s ease-out; }
+
+        /* ===== ทางเดินตรงกลาง (Blue Center Aisle) ===== */
+        .walkway {
+            background: linear-gradient(180deg, rgba(29, 78, 216, 0.9) 0%, rgba(30, 58, 138, 0.95) 50%, rgba(29, 78, 216, 0.9) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.45);
+        }
+        .walkway-text {
+            writing-mode: horizontal-tb;
+            transform: none;
+        }
+        @media (min-width: 1024px) {
+            .walkway-text {
+                writing-mode: vertical-rl;
+                transform: rotate(180deg);
+            }
+        }
+
+        /* ===== Modal Animations ===== */
+        #bookingModal, #searchModal { transition: opacity 0.2s ease; }
+        #bookingModal .modal-panel, #searchModal .search-panel {
+            transition: opacity 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            transform: scale(0.92) translateY(16px);
+        }
+        #bookingModal.modal-open .modal-panel,
+        #searchModal.modal-open .search-panel {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Select & Seat rows */
+        #seatsContainer select { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        #seatsContainer select:focus { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35); }
+        .seat-row { transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+        .seat-row.seat-filled { background-color: #eff6ff; box-shadow: inset 0 0 0 1px #60a5fa; }
+
+        .view-seat-row {
+            display: flex;
+            align-items: center;
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 0.45rem 0.7rem;
+            font-size: 0.82rem;
+            animation: tablePopIn 0.3s ease backwards;
+        }
+        .view-seat-row .seat-num {
+            color: #0369a1;
+            font-weight: 600;
+            width: 4.5rem;
+            flex-shrink: 0;
+        }
+        .view-seat-row .seat-name {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        /* ค้นหารายชื่อ + ไฮไลต์ตำแหน่งโต๊ะ */
+        .search-mark { background: #fde047; color: #0f172a; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+        @keyframes locatePulse {
+            0% { box-shadow: 0 0 0 4px #facc15, 0 0 0 4px rgba(236, 72, 153, 0.9); }
+            100% { box-shadow: 0 0 0 4px #facc15, 0 0 0 24px rgba(236, 72, 153, 0); }
+        }
+        .table-locate {
+            animation: locatePulse 1s ease-out infinite !important;
+            border-color: #ec4899 !important;
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen">
+
+    <!-- Splash Banner -->
+    <div id="splashScreen">
+        <canvas id="splashSparkle" aria-hidden="true"></canvas>
+        <!-- เปลี่ยน path รูปแบนเนอร์งาน Sport Night Party ได้ที่นี่ -->
+        <img src="img/banner.jpg" alt="Sport Night Party นักกีฬาในฝัน" onerror="this.style.display='none'">
+        <div class="splash-loader" id="splashLoader">
+            <span class="splash-spinner"></span>
+            <span>กำลังโหลดผังโต๊ะ Sport Night Party...</span>
+        </div>
+        <div class="splash-countdown" id="splashCountdown" style="display:none">
+            <div class="cd-title" id="cdTitle">ระบบจองโต๊ะจะเปิด <strong>วันอาทิตย์ที่ 27 ธันวาคม 2569 เวลา 13.00 น.</strong></div>
+            <div class="cd-boxes" id="cdBoxes">
+                <div class="cd-box"><span id="cdD">00</span><small>วัน</small></div>
+                <div class="cd-box"><span id="cdH">00</span><small>ชั่วโมง</small></div>
+                <div class="cd-box"><span id="cdM">00</span><small>นาที</small></div>
+                <div class="cd-box"><span id="cdS">00</span><small>วินาที</small></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // เอฟเฟกต์แสงไฟสนามกีฬา (Neon Cyan / Gold / Magenta) ฉากหลังหน้าโหลด
+        (function () {
+            var canvas = document.getElementById('splashSparkle');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var orbs = [], stars = [];
+            var COLORS = ['56,189,248', '250,204,21', '236,72,153', '96,165,250'];
+
+            function rand(a, b) { return a + Math.random() * (b - a); }
+            function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+            function resize() {
+                W = canvas.clientWidth;
+                H = canvas.clientHeight;
+                canvas.width = W * dpr;
+                canvas.height = H * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function makeOrb(anywhere) {
+                return {
+                    x: rand(0, W),
+                    y: anywhere ? rand(0, H) : H + rand(10, 60),
+                    r: rand(3, 15),
+                    vy: rand(0.18, 0.6),
+                    sway: rand(8, 30),
+                    swaySpeed: rand(0.3, 0.9),
+                    phase: rand(0, Math.PI * 2),
+                    twinkle: rand(0.8, 2.2),
+                    alpha: rand(0.25, 0.7),
+                    color: pick(COLORS)
+                };
+            }
+            function makeStar() {
+                return {
+                    x: rand(0, W),
+                    y: rand(0, H),
+                    size: rand(4, 11),
+                    speed: rand(0.8, 2.0),
+                    phase: rand(0, Math.PI * 2),
+                    color: pick(COLORS),
+                    vy: rand(0.05, 0.18)
+                };
+            }
+
+            function init() {
+                resize();
+                var scale = Math.max(0.6, Math.min(1.6, (W * H) / (1280 * 720)));
+                var nOrbs = Math.round(45 * scale), nStars = Math.round(28 * scale);
+                orbs = []; stars = [];
+                for (var i = 0; i < nOrbs; i++) orbs.push(makeOrb(true));
+                for (var j = 0; j < nStars; j++) stars.push(makeStar());
+            }
+
+            function drawStar(x, y, size, alpha, color) {
+                ctx.save();
+                ctx.translate(x, y);
+                var g = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2.2);
+                g.addColorStop(0, 'rgba(' + color + ',' + (alpha * 0.6) + ')');
+                g.addColorStop(1, 'rgba(' + color + ',0)');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(0, 0, size * 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+                ctx.beginPath();
+                ctx.moveTo(0, -size);
+                ctx.quadraticCurveTo(size * 0.12, -size * 0.12, size, 0);
+                ctx.quadraticCurveTo(size * 0.12, size * 0.12, 0, size);
+                ctx.quadraticCurveTo(-size * 0.12, size * 0.12, -size, 0);
+                ctx.quadraticCurveTo(-size * 0.12, -size * 0.12, 0, -size);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            var last = performance.now();
+            function frame(now) {
+                if (!canvas.isConnected) return;
+                var dt = Math.min((now - last) / 16.667, 3);
+                last = now;
+                var t = now / 1000;
+
+                ctx.clearRect(0, 0, W, H);
+                ctx.globalCompositeOperation = 'lighter';
+
+                for (var i = 0; i < orbs.length; i++) {
+                    var o = orbs[i];
+                    if (!reduceMotion) o.y -= o.vy * dt;
+                    if (o.y < -o.r * 3) orbs[i] = o = makeOrb(false);
+                    var px = o.x + Math.sin(t * o.swaySpeed + o.phase) * o.sway;
+                    var tw = 0.55 + 0.45 * Math.sin(t * o.twinkle + o.phase);
+                    var a = o.alpha * tw;
+                    var g = ctx.createRadialGradient(px, o.y, 0, px, o.y, o.r * 2.4);
+                    g.addColorStop(0, 'rgba(' + o.color + ',' + a + ')');
+                    g.addColorStop(0.4, 'rgba(' + o.color + ',' + (a * 0.35) + ')');
+                    g.addColorStop(1, 'rgba(' + o.color + ',0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(px, o.y, o.r * 2.4, 0, Math.PI * 2); ctx.fill();
+                }
+
+                for (var k = 0; k < stars.length; k++) {
+                    var s = stars[k];
+                    if (!reduceMotion) s.y -= s.vy * dt;
+                    if (s.y < -20) { s.y = H + 20; s.x = rand(0, W); }
+                    var sp = Math.pow(Math.max(0, Math.sin(t * s.speed + s.phase)), 3);
+                    if (sp > 0.02) drawStar(s.x, s.y, s.size * (0.5 + 0.5 * sp), sp, s.color);
+                }
+
+                ctx.globalCompositeOperation = 'source-over';
+                requestAnimationFrame(frame);
+            }
+
+            init();
+            window.addEventListener('resize', init);
+            requestAnimationFrame(frame);
+        })();
+    </script>
+
+    <script>
+        // ระบบนับถอยหลังเปิดระบบ (แก้เวลา OPEN_AT เป็นวัน-เวลาที่ต้องการเปิดจองจริง)
+        (function () {
+            var OPEN_AT = new Date('2026-12-27T13:00:00+07:00').getTime();
+            window.__OPEN_AT = OPEN_AT;
+            var splash = document.getElementById('splashScreen');
+            if (!splash) return;
+            var loader = document.getElementById('splashLoader');
+            var box = document.getElementById('splashCountdown');
+            var title = document.getElementById('cdTitle');
+            var boxes = document.getElementById('cdBoxes');
+            var el = { d: document.getElementById('cdD'), h: document.getElementById('cdH'), m: document.getElementById('cdM'), s: document.getElementById('cdS') };
+            var start = Date.now();
+            var wasWaiting = false, closing = false;
+
+            function now() { return Date.now() + (window.__serverOffset || 0); }
+
+            function syncTime() {
+                var t0 = Date.now();
+                return fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+                    var d = r.headers.get('Date'), t1 = Date.now();
+                    var srv = d ? new Date(d).getTime() : NaN;
+                    if (!isNaN(srv)) window.__serverOffset = (srv + 500) - (t0 + (t1 - t0) / 2);
+                }).catch(function () {}).then(function () { window.__serverOffsetReady = true; });
+            }
+            syncTime();
+            var syncTimer2 = setInterval(syncTime, 60000);
+            var openedSent = false;
+            function openSystem() {
+                if (openedSent) return;
+                openedSent = true;
+                clearInterval(syncTimer2);
+                window.__opened = true;
+                window.dispatchEvent(new Event('bookingopen'));
+            }
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+            function hide() {
+                splash.classList.add('splash-hide');
+                setTimeout(function () { splash.remove(); }, 700);
+            }
+
+            var timer = setInterval(function () {
+                if (!document.getElementById('splashScreen') || closing) return;
+                var elapsed = Date.now() - start;
+                var ready = window.__serverOffsetReady || elapsed >= 8000;
+                var diff = OPEN_AT - now();
+
+                if (diff > 0) {
+                    wasWaiting = true;
+                    splash.classList.add('splash-waiting');
+                    loader.style.display = 'none';
+                    box.style.display = '';
+                    var t = Math.floor(diff / 1000);
+                    el.d.textContent = pad(Math.floor(t / 86400));
+                    el.h.textContent = pad(Math.floor((t % 86400) / 3600));
+                    el.m.textContent = pad(Math.floor((t % 3600) / 60));
+                    el.s.textContent = pad(t % 60);
+                    return;
+                }
+
+                if (!ready) return;
+
+                if (wasWaiting) {
+                    closing = true;
+                    clearInterval(timer);
+                    var jitter = Math.random() * 2000;
+                    boxes.style.display = 'none';
+                    title.innerHTML = '<span class="cd-open">ถึงเวลาแล้ว! กำลังเปิดระบบจองโต๊ะ...</span>';
+                    setTimeout(openSystem, jitter);
+                    setTimeout(hide, 1500 + jitter);
+                } else {
+                    openSystem();
+                    if (elapsed >= 2500) {
+                        closing = true;
+                        clearInterval(timer);
+                        hide();
+                    }
+                }
+            }, 250);
+        })();
+    </script>
+
+    <!-- Header (เวที Sport Night Party) -->
+    <header class="shrink-0 sport-header text-center py-3 md:py-4 px-4">
+        <div class="relative z-10 max-w-5xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-black/30 border border-yellow-400/50 text-yellow-300 text-[0.7rem] md:text-xs font-medium tracking-wider mb-1">
+                <span>🏆 แผนผังโต๊ะ • หน้าเวที</span>
+            </div>
+            <h1 class="font-sport italic text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-yellow-300 to-pink-300 drop-shadow">
+                SPORT NIGHT PARTY
+            </h1>
+            <p class="text-xs md:text-sm text-sky-100 font-medium tracking-wider mt-0.5">
+                นักกีฬาในฝัน • ระบบจองโต๊ะออนไลน์
+            </p>
+        </div>
+    </header>
+
+    <!-- แถบสถานะสีโต๊ะ -->
+    <div class="shrink-0 max-w-6xl w-full mx-auto px-3 md:px-4 pt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[0.72rem] md:text-xs text-sky-100">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-100 border-2 border-sky-400 inline-block"></span>ว่าง (คลิกจองได้)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-300 border-2 border-amber-500 inline-block"></span>จองบางส่วน</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-700 border-2 border-slate-500 inline-block"></span>เต็มแล้ว</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-700 border-2 border-yellow-400 inline-block"></span>โต๊ะผู้บริหาร (R1)</span>
+    </div>
+
+    <!-- Main Layout: ฝั่งซ้าย | ทางเดินกลาง | ฝั่งขวา -->
+    <main class="lg:flex-1 lg:min-h-0 max-w-6xl w-full mx-auto px-3 md:px-4 py-3 flex flex-col lg:flex-row items-stretch justify-between gap-3 md:gap-4 relative lg:overflow-hidden">
+
+        <!-- โซนฝั่งซ้าย (L1 - L8) -->
+        <section class="w-full lg:flex-1 lg:min-h-0 flex flex-col zone-card p-4 md:p-5 rounded-2xl">
+            <div class="shrink-0 flex items-center justify-between pb-2.5 mb-3 border-b border-sky-400/20">
+                <h3 class="font-sport text-sky-300 font-semibold text-base md:text-lg tracking-wide">โซนฝั่งซ้าย (L1 – L8)</h3>
+                <span class="text-[0.7rem] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">8 โต๊ะ</span>
+            </div>
+
+            <!-- กริด 6 คอลัมน์ เพื่อจัดเรียง 3 - 3 - 2 (แถวล่างอยู่ตรงกลางพอดีตามแบบ) -->
+            <div class="zone-scroll lg:flex-1 lg:min-h-0 flex flex-col justify-between gap-6">
+                <div class="grid grid-cols-6 gap-y-6 md:gap-y-8 gap-x-2 md:gap-x-4 justify-items-center items-center pt-2" id="left-tables"></div>
+
+                <!-- ทางเข้า / ทางออก ฝั่งซ้าย -->
+                <div class="mt-auto pt-3 border-t border-sky-400/15 flex flex-col items-center gap-1.5 text-xs md:text-sm font-medium">
+                    <div class="flex items-center gap-2 text-emerald-300 w-full max-w-[220px]">
+                        <span class="shrink-0">ทางเข้า</span>
+                        <div class="flex-1 h-0.5 bg-gradient-to-r from-emerald-400/40 to-emerald-400 relative">
+                            <span class="absolute -right-1 -top-[7px] text-emerald-400 text-xs">▶</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-rose-300 w-full max-w-[220px]">
+                        <div class="flex-1 h-0.5 bg-gradient-to-l from-rose-400/40 to-rose-400 relative">
+                            <span class="absolute -left-1 -top-[7px] text-rose-400 text-xs">◀</span>
+                        </div>
+                        <span class="shrink-0">ทางออก</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ทางเดินตรงกลาง -->
+        <div class="w-full lg:w-12 shrink-0 walkway flex flex-row lg:flex-col items-center justify-between py-2 px-5 lg:py-6 lg:px-0 rounded-xl">
+            <div class="text-yellow-300 font-semibold text-xs tracking-widest walkway-text">หน้าเวที</div>
+            <div class="text-sky-300/80 text-xs hidden lg:block">• • •</div>
+            <div class="text-sky-200 font-semibold text-xs tracking-widest walkway-text">ทางเดินกลาง</div>
+        </div>
+
+        <!-- โซนฝั่งขวา (R1 ผู้บริหาร + R2 - R8) -->
+        <section class="w-full lg:flex-1 lg:min-h-0 flex flex-col zone-card p-4 md:p-5 rounded-2xl">
+            <div class="shrink-0 flex items-center justify-between pb-2.5 mb-3 border-b border-sky-400/20">
+                <h3 class="font-sport text-pink-300 font-semibold text-base md:text-lg tracking-wide">โซนฝั่งขวา (R1 – R8)</h3>
+                <span class="text-[0.7rem] px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/30">8 โต๊ะ</span>
+            </div>
+
+            <div class="zone-scroll lg:flex-1 lg:min-h-0 flex flex-col justify-between gap-6">
+                <div class="grid grid-cols-6 gap-y-6 md:gap-y-8 gap-x-2 md:gap-x-4 justify-items-center items-center pt-2" id="right-tables">
+                    <!-- โต๊ะ R1 ผู้บริหาร (วางตำแหน่งแรก แถว 1 คอลัมน์ 1-2) -->
+                    <div class="table-exec" id="table-R1" style="grid-column: 1 / span 2; grid-row: 1;" onclick="window.openVipModal('R1')">
+                        <span class="text-[0.7rem] md:text-xs font-bold text-yellow-300 leading-none">★ R1</span>
+                        <span class="font-semibold text-[0.72rem] md:text-sm text-white mt-0.5 leading-tight">ผู้บริหาร</span>
+                    </div>
+                </div>
+
+                <!-- ทางเข้า / ทางออก ฝั่งขวา -->
+                <div class="mt-auto pt-3 border-t border-sky-400/15 flex flex-col items-center gap-1.5 text-xs md:text-sm font-medium">
+                    <div class="flex items-center gap-2 text-emerald-300 w-full max-w-[220px]">
+                        <div class="flex-1 h-0.5 bg-gradient-to-l from-emerald-400/40 to-emerald-400 relative">
+                            <span class="absolute -left-1 -top-[7px] text-emerald-400 text-xs">◀</span>
+                        </div>
+                        <span class="shrink-0">ทางเข้า</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-rose-300 w-full max-w-[220px]">
+                        <span class="shrink-0">ทางออก</span>
+                        <div class="flex-1 h-0.5 bg-gradient-to-r from-rose-400/40 to-rose-400 relative">
+                            <span class="absolute -right-1 -top-[7px] text-rose-400 text-xs">▶</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="shrink-0 text-center py-2 bg-slate-950/80 border-t border-sky-500/30 px-4">
+        <p class="text-sky-200/90 text-xs md:text-sm font-medium tracking-wide">
+            ⚡ Sport Night Party — นักกีฬาในฝัน • แตะที่โต๊ะเพื่อจองหรือดูรายชื่อ
+        </p>
+    </footer>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4 text-slate-800">
+        <div class="modal-panel bg-white p-5 md:p-6 rounded-2xl shadow-2xl w-full max-w-2xl border-2 border-sky-400/50 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal()" class="absolute top-3 md:top-4 right-4 md:right-5 text-slate-400 hover:text-slate-800 text-2xl md:text-3xl leading-none">&times;</button>
+
+            <div class="text-center mb-4 md:mb-6 mt-1">
+                <h3 class="font-sport text-xl md:text-2xl font-bold text-blue-900" id="modalTableTitle">ข้อมูลการจองโต๊ะ</h3>
+                <p class="text-rose-500 text-xs md:text-sm mt-1 font-medium" id="modalWarningText">*เมื่อบันทึกข้อมูลแล้ว จะไม่สามารถแก้ไขได้</p>
+            </div>
+
+            <!-- ส่วนฟอร์มจอง -->
+            <div id="formSection">
+                <div class="mb-5 bg-sky-50 p-3.5 rounded-xl border border-sky-200">
+                    <label class="block text-sm font-semibold text-blue-900 mb-1">ตั้งชื่อโต๊ะ / ชื่อทีม <span class="text-xs text-slate-500 font-normal">(เช่น ทีมสายฟ้า, กลุ่มสาระฯ คณิต)</span></label>
+                    <input type="text" id="modalTableName" class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="ระบุชื่อโต๊ะ (หากเว้นว่างไว้จะใช้ชื่อค่าเริ่มต้น)">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4" id="seatsContainer"></div>
+
+                <div class="flex justify-end space-x-3 mt-6 md:mt-8 pt-4 border-t border-slate-100">
+                    <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 text-slate-700 font-medium rounded-lg hover:bg-slate-200 text-sm md:text-base">ปิด</button>
+                    <button onclick="confirmBooking()" class="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-indigo-700 shadow-md text-sm md:text-base">บันทึกข้อมูล</button>
+                </div>
+            </div>
+
+            <!-- ส่วนดูอย่างเดียว (โต๊ะเต็ม / โต๊ะผู้บริหาร) -->
+            <div id="viewSection" class="hidden">
+                <div class="mb-5 bg-blue-50 p-3.5 rounded-xl border border-blue-200 text-center">
+                    <span class="block text-xs text-slate-500 mb-0.5">ชื่อโต๊ะ</span>
+                    <span class="block text-base font-bold text-blue-900" id="viewTableName">-</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4" id="viewSeatsList"></div>
+
+                <div class="flex justify-end mt-6 md:mt-8 pt-4 border-t border-slate-100">
+                    <button onclick="closeModal()" class="px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 shadow-sm text-sm md:text-base">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ปุ่มค้นหารายชื่อ -->
+    <button id="searchFab" type="button" onclick="window.openSearch()" aria-label="ค้นหารายชื่อ"
+        class="fixed right-3 bottom-4 lg:bottom-12 md:right-5 z-40 flex items-center gap-2 pl-3.5 pr-4 py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-pink-600 text-white border-2 border-yellow-300 shadow-lg shadow-blue-900/50 hover:brightness-110 active:scale-95 transition text-sm md:text-base font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+        <span>ค้นหารายชื่อ</span>
+    </button>
+
+    <!-- หน้าต่างค้นหารายชื่อ -->
+    <div id="searchModal" role="dialog" aria-modal="true" aria-label="ค้นหารายชื่อ" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden flex items-start md:items-center justify-center z-50 p-4 text-slate-800">
+        <div class="search-panel bg-white rounded-2xl shadow-2xl w-full max-w-lg border-2 border-sky-400/50 flex flex-col max-h-[85vh] mt-6 md:mt-0">
+            <div class="p-4 md:p-5 border-b border-slate-100 shrink-0">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-sport text-lg md:text-xl font-bold text-blue-900">ค้นหารายชื่อ</h3>
+                    <button type="button" onclick="window.closeSearch()" class="text-slate-400 hover:text-slate-700 text-2xl md:text-3xl leading-none" aria-label="ปิด">&times;</button>
+                </div>
+                <div class="relative">
+                    <input id="searchInput" type="text" autocomplete="off" enterkeyhint="search" placeholder="พิมพ์ชื่อหรือนามสกุล"
+                        class="w-full border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                    <button id="searchClear" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-2xl leading-none px-1" aria-label="ล้างคำค้นหา">&times;</button>
+                </div>
+                <p id="searchSummary" class="text-xs text-slate-500 mt-2 min-h-[1rem]"></p>
+            </div>
+            <div id="searchResults" class="overflow-y-auto p-3 md:p-4 space-y-2 flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        // รายชื่อผู้เข้าร่วมงาน (แก้ไขเพิ่มเติมได้ตามต้องการ)
+        const peopleList = [
+            "นายธนปกรณ์ ป้องศรี",
+            "นายณพิชญกิตติ์ ทัศคร",
+            "นางอ้อย คูณหอม",
+            "นางรัตธินาภรณ์ สุวรรณชัยรบ",
+            "นายภัทรโชติ ภูหาด",
+            "นายชัชวาลย์ โชตมลทิน",
+            "นางสาววิมลลักษณ์ ผาลี",
+            "นางปภาดา ยิ่งยืน",
+            "นางสาวหทัยชนก อินทร์กง",
+            "นางสาวปิยธิดา อภิรักษ์สัตยา",
+            "นายสายฝน กุละนาม",
+            "นางอุไรพร จันฤาไชย",
+            "นางสาวฉัตราภรณ์ รักษาภักดี",
+            "นางสาวชุลีกร คำหล้า",
+            "นางสาวคณัสนันท์ กุลภา",
+            "นางสาวจินรี อุปชา",
+            "นางกาญจนา สีทาไข",
+            "นางสาวธัญลักษณ์ หัสดร",
+            "นางสาวธีรานันท์ ตงแก้ว",
+            "นางสาวปิยนันท์ โชตมลทิน",
+            "นางสาวอาทิตยา กุนดา",
+            "นายรชานนท์ เดชะบุญ",
+            "นายนราธิป พนันชัย",
+            "นายอลันบอล ธรรมสุข",
+            "นางสาวภภัสสร ธนจิราพัทร",
+            "นางสาวกมลพร ศิริพัชร์ปรีชา",
+            "นายสมเกียรติ กันยาวงศ์",
+            "นางสาววันเพ็ญ เหลาพรม",
+            "นางสุกันยา กำลังฤทธิ์",
+            "นางสาววารุณี หงษ์ภู",
+            "นายชัยรัตน์ หารเขมร",
+            "นางสาวปาวีณา ศรีวงศ์ษา",
+            "นายพีรภัทร มาจอมพล",
+            "นางสาวนันทิดา ราชปึ",
+            "นายภาษิต สัพโส",
+            "นางสาวนาตติยา แก้วดวงศรี",
+            "นายรณฤทธิ์ สุวรรณชัยรบ",
+            "นางสาวปิยธิดา จงไพบูลย์กิจ",
+            "นางสาวกุลธิดา สารสุข",
+            "นางสาวโฉมสุรีย์ คำศิริ",
+            "นางณัฐกานต์ ใกล้ฝน",
+            "นางเย็นฤดี ศรีสร้อย",
+            "นางรุ่งทิพย์ จันทร์อ่อน",
+            "นายสิร ศิริดำรงค์",
+            "นางสุพัตรา สุกัน",
+            "นายชาญฤทธิ์ ศรีหานาม",
+            "นางวรพรรณ ลุนจักร",
+            "นางสาววัชราพร ศรีสร้อย",
+            "นางยงจิตร สัพโส",
+            "นางสาวหงษ์ทอง ปาระพิมพ์",
+            "นางสาวกนกนันท์ นนธิราช",
+            "นางนิตยา สุทธิสุวรรณ",
+            "นางศรีสุวรรณ ศรีสร้อย",
+            "นางเนาวรัตน์ มหาชัย",
+            "นางสาวอภิชญา สำรองทรัพย์",
+            "นางอังศนา ยมบุญ",
+            "นางสาวศริยา ทองนุ้ย",
+            "นางสาวทิพวรรณ คำบอนพิทักษ์",
+            "นางสาวสุธินี สุขสนิท",
+            "นางสาวกวินทรา จันทร์ตรี",
+            "นายภูมินทร์ภัทร์ จิณณรัตนากุล",
+            "นายอภิทักษ์ จันทร์หล้า",
+            "นางจุฑารัตน์ คำเพชร",
+            "นางอัญชรี เวยสาร",
+            "ว่าที่ ร.ต.ประยุทธ จันทนุช",
+            "นางสาวนัทธมน โพธิ์สาวัง",
+            "นางสาวพชรพร คนชุม",
+            "นายสิริชัย พาวงศ์",
+            "นางสาวอมรรัตน์ แว่นพิมาย",
+            "นางสิริพร รัตนวรรณี",
+            "นางวรรณวิศา กวีพิชชาพัชร",
+            "นางสาวจีระนันท์ ชาตะวิถี",
+            "นางสาววิภาสิณี หัศกรรจ์",
+            "นางสาวทรรศิกา เจริญศรี",
+            "นางสาวพรทิพย์ พรหมมาศ",
+            "นายวัลลภ แก้วปัญญา",
+            "นางจีราวัฒน์ วิชนา",
+            "นางสาวสายฝน เคนคำภา",
+            "นายวิชา ศรีสร้อย",
+            "จ.ส.อ. สหพล คึมยะราช",
+            "นางสาวกิติดารัชต์ รวีกุลภิพัฒน์",
+            "นางฉวีวรรณ กุดหอม",
+            "นางสาววจีทิพย์ ภูพาน",
+            "นายอิสระ ปุญญา",
+            "นางสาวมาลินี พลราชม",
+            "นายอโนชา ภารสำเร็จ",
+            "นายธวัฒชัย หอมแพน",
+            "นางสาวรัตติยา เลิศศรี",
+            "นางสาวลภัสรดา กาญบุตร",
+            "นางสาวกมลชนก อินทรพานิชย์",
+            "นางสาวพนิดา ชุมคำ",
+            "นางสาวกนกวรรณ จันทร์อินทรีย์",
+            "นายปฏิภาณ สมรัตน์",
+            "นายทศพร คำเพชร",
+            "นายรัชพล สิงห์ปั้น",
+            "นางสาวกฤตญา เรียบไธสง",
+            "นางสาวจิราภรณ์ ลีดอกไม้",
+            "Mr. Marvin Castulo Berania",
+            "Mr. Phelwin Lumosad",
+            "Miss Nancy Gatweri Wandera",
+            "Miss Jheza Genayas Barinque",
+            "Miss Jaimaka Somio",
+            "Mr. Stephen Chase Bargo",
+            "Mr. Isaac Nikwei",
+            "นางสายสุณีย์ ไชยมาตร",
+            "นายสว่าง พนาสันต์",
+            "นายจำนงค์ โทสมบูรณ์",
+            "นางบังอร มาตะราช",
+            "นางสุดใจ หลักทอง",
+            "นางไพวรรณ สาริศรี",
+            "นายวิทยา อรุณวรรณ",
+            "นางสาววิไล กรพันธ์",
+            "นายขันชิด จันทา",
+            "นายพิริยะ สุทธิอาจ",
+            "นางสาวชุลีพร พรมพินิจ",
+            "นายอังคาร ปาปะเก",
+            "นางทัศณีย์ วงค์ธรรม",
+            "นางสาววรรณวรางค์ ตุพิลา",
+            "นางสาวธวัลรัตน์ เขียวสมบูรณ์",
+            "นายต้นกล้า พวงทอง"
+];
+
+        // โต๊ะ R1 ผู้บริหาร (กำหนดรายชื่อล่วงหน้า)
+        const vipTables = {
+            R1: [
+                "นายอังกูร บุญรักษา (ผู้อำนวยการโรงเรียน)",
+                "นางสาวพุทธชาด แสนอุบล (รองผู้อำนวยการโรงเรียน)",
+                "นางสาวอมร สมพร (รองผู้อำนวยการโรงเรียน)",
+                "นางวราภรณ์ ไชยสุระ (รองผู้อำนวยการโรงเรียน)",
+                "นางสาวภัคประภา สุพัฒนานนท์ (รองผู้อำนวยการโรงเรียน)",
+                "ว่าง",
+                "ว่าง",
+                "ว่าง"
+]
+        };
+    </script>
+
+    <!-- Firebase SDK & Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCz7Y35802iPLSds0mn1o3y6eeqO-OoDvw",
+            authDomain: "pwk-retire.firebaseapp.com",
+            databaseURL: "https://pwk-retire-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "pwk-retire",
+            storageBucket: "pwk-retire.firebasestorage.app",
+            messagingSenderId: "474909946741",
+            appId: "1:474909946741:web:5d6c6ce2685ccc89e5993c"
+        };
+
+        // ชื่อโหนดฐานข้อมูล Firebase (ใช้ 'tables' ตามสิทธิ์เดิม หรือเปลี่ยนเป็น 'sport_tables' หากเปิดสิทธิ์ใน Firebase Rules แล้ว)
+        const DB_PATH = 'tables';
+
+        const app = initializeApp(firebaseConfig);
+        let db = null;
+        let tablesLoaded = false;
+
+        // ฝั่งซ้าย: L1 - L8
+        const leftTables = [];
+        for (let i = 1; i <= 8; i++) leftTables.push({ id: `L${i}`, label: `โต๊ะ L${i}`, short: `L${i}` });
+
+        // ฝั่งขวา: R2 - R8 (R1 คือโต๊ะผู้บริหาร)
+        const rightTables = [];
+        for (let i = 2; i <= 8; i++) rightTables.push({ id: `R${i}`, label: `โต๊ะ R${i}`, short: `R${i}` });
+
+        let currentSelectedTableId = null;
+        let allTablesData = {};
+        let syncTimer = null;
+        const tableLabelById = {};
+
+        // ฟังก์ชันคำนวณตำแหน่งกริด 6 คอลัมน์ แบบ 3 - 3 - 2 (แถวล่างอยู่ตรงกลาง)
+        function get332Pos(slotIndex) {
+            if (slotIndex < 3) return { col: `${slotIndex * 2 + 1} / span 2`, row: 1 };
+            if (slotIndex < 6) return { col: `${(slotIndex - 3) * 2 + 1} / span 2`, row: 2 };
+            return { col: `${(slotIndex - 6) * 2 + 2} / span 2`, row: 3 };
+        }
+
+        function createTableUI(containerId, tableData, slotOffset = 0) {
+            const container = document.getElementById(containerId);
+            tableData.forEach((t, idx) => {
+                tableLabelById[t.id] = t.label;
+                const pos = get332Pos(idx + slotOffset);
+                const div = document.createElement('div');
+                div.id = `table-${t.id}`;
+                div.className = 'table-round';
+                div.style.gridColumn = pos.col;
+                div.style.gridRow = pos.row;
+                div.style.animationDelay = `${(idx + slotOffset) * 0.04}s`;
+                div.innerHTML = `<span class="font-sport font-bold leading-tight line-clamp-2 px-1 text-sm md:text-base">${t.short}</span><span class="text-[0.65rem] md:text-xs mt-0.5 text-sky-700 font-medium">ว่าง 8/8</span>`;
+                div.onclick = () => window.openModal(t.id, t.label);
+                container.appendChild(div);
+            });
+        }
+
+        createTableUI('left-tables', leftTables, 0);
+        createTableUI('right-tables', rightTables, 1); // offset 1 เพราะช่องแรกคือ R1 ผู้บริหาร
+
+        // สร้างช่องเลือก 8 ที่นั่ง
+        const seatsContainer = document.getElementById('seatsContainer');
+        for (let i = 1; i <= 8; i++) {
+            seatsContainer.innerHTML += `
+                <div id="seat-row-${i}" class="seat-row flex items-center bg-slate-50 border border-slate-200 rounded-lg p-1.5 md:p-2">
+                    <label class="text-xs md:text-sm font-semibold text-slate-600 w-16 md:w-20 shrink-0">ที่นั่ง ${i} :</label>
+                    <select id="seat-${i}" onchange="window.refreshDropdowns()" class="w-full bg-white border border-slate-300 text-xs md:text-sm rounded-md p-1.5 focus:outline-none focus:border-blue-500">
+                    </select>
+                </div>
+            `;
+        }
+
+        // สร้าง option ครั้งเดียวเพื่อความเร็ว
+        const seatOptionEls = {};
+        for (let i = 1; i <= 8; i++) {
+            const sel = document.getElementById(`seat-${i}`);
+            const frag = document.createDocumentFragment();
+            const blank = document.createElement('option');
+            blank.value = ''; blank.textContent = '-- ว่าง --';
+            frag.appendChild(blank);
+            seatOptionEls[i] = peopleList.map(name => {
+                const o = document.createElement('option');
+                o.value = name; o.textContent = name; o._removed = false;
+                frag.appendChild(o);
+                return o;
+            });
+            sel.appendChild(frag);
+        }
+
+        function nowMs() { return Date.now() + (window.__serverOffset || 0); }
+
+        let realtimeStarted = false;
+        function startRealtime() {
+            if (realtimeStarted) return;
+            realtimeStarted = true;
+            db = getDatabase(app);
+
+            onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
+                window.__serverOffset = snap.val() || 0;
+                window.__serverOffsetReady = true;
+            });
+
+            const tablesRef = ref(db, DB_PATH);
+            onValue(tablesRef, (snapshot) => {
+                allTablesData = snapshot.val() || {};
+                tablesLoaded = true;
+
+                leftTables.forEach(t => updateTableState(t.id, t.short, allTablesData[t.id]));
+                rightTables.forEach(t => updateTableState(t.id, t.short, allTablesData[t.id]));
+                refreshSearchIfOpen();
+
+                if (currentSelectedTableId) {
+                    const currentDbData = allTablesData[currentSelectedTableId] || {};
+                    const tableNameInput = document.getElementById('modalTableName');
+                    if (currentDbData.tableName && currentDbData.tableName.trim() !== "") {
+                        tableNameInput.value = currentDbData.tableName;
+                        tableNameInput.disabled = true;
+                        tableNameInput.classList.add('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
+                    }
+                    window.refreshDropdowns(true);
+                }
+            });
+        }
+
+        const lastBookedCounts = {};
+        function updateTableState(tableId, defaultShort, dbData) {
+            const el = document.getElementById(`table-${tableId}`);
+            if (!el) return;
+
+            const newBookedCount = (dbData && dbData.seats) ? dbData.seats.filter(name => name.trim() !== "").length : 0;
+            const shouldPulse = (lastBookedCounts[tableId] !== undefined && lastBookedCounts[tableId] !== newBookedCount);
+            lastBookedCounts[tableId] = newBookedCount;
+
+            el.className = 'table-round';
+            if (locateTableId === tableId) el.classList.add('table-locate');
+
+            let displayName = defaultShort;
+            let isCustom = false;
+            if (dbData && dbData.tableName && dbData.tableName.trim() !== "") {
+                displayName = dbData.tableName;
+                isCustom = true;
+            }
+
+            const titleClass = isCustom
+                ? 'font-semibold leading-tight line-clamp-2 px-1 text-[0.7rem] md:text-xs'
+                : 'font-sport font-bold leading-tight px-1 text-sm md:text-base';
+            const nameHtml = `<span class="${titleClass}">${displayName}</span>`;
+
+            if (dbData && dbData.seats) {
+                const bookedCount = dbData.seats.filter(name => name.trim() !== "").length;
+                const available = 8 - bookedCount;
+                if (bookedCount === 8) {
+                    el.classList.add('table-full');
+                    el.innerHTML = `${nameHtml}<span class="text-[0.65rem] md:text-xs mt-0.5 font-medium text-slate-300">เต็มแล้ว</span>`;
+                } else if (bookedCount > 0) {
+                    el.classList.add('table-partial');
+                    el.innerHTML = `${nameHtml}<span class="text-[0.65rem] md:text-xs mt-0.5 font-semibold text-amber-900">ว่าง ${available} ที่</span>`;
+                } else {
+                    el.innerHTML = `${nameHtml}<span class="text-[0.65rem] md:text-xs mt-0.5 font-medium text-sky-700">ว่าง 8/8</span>`;
+                }
+            } else {
+                el.innerHTML = `${nameHtml}<span class="text-[0.65rem] md:text-xs mt-0.5 font-medium text-sky-700">ว่าง 8/8</span>`;
+            }
+
+            if (shouldPulse) {
+                el.classList.remove('table-just-updated');
+                void el.offsetWidth;
+                el.classList.add('table-just-updated');
+            }
+        }
+
+        function getGloballyBookedPeople() {
+            let booked = new Set();
+            for (const [tableId, tableData] of Object.entries(allTablesData)) {
+                if (tableId === currentSelectedTableId) continue;
+                if (tableData && tableData.seats) {
+                    tableData.seats.forEach(name => { if (name) booked.add(name); });
+                }
+            }
+            return booked;
+        }
+
+        function startHeartbeat() {
+            stopHeartbeat();
+            syncTimer = setInterval(() => { if (currentSelectedTableId) window.refreshDropdowns(false); }, 4000);
+        }
+        function stopHeartbeat() {
+            if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+        }
+
+        window.refreshDropdowns = function(isFromDatabase = false) {
+            if (!currentSelectedTableId) return;
+
+            const globallyBooked = getGloballyBookedPeople();
+            const dbTableData = allTablesData[currentSelectedTableId] || {};
+
+            const selects = [];
+            const currentLocalSelected = [];
+            const localCount = new Map();
+            for (let i = 1; i <= 8; i++) {
+                selects[i] = document.getElementById(`seat-${i}`);
+                currentLocalSelected[i] = selects[i].value;
+            }
+            if (isFromDatabase && dbTableData && dbTableData.seats) {
+                for (let i = 1; i <= 8; i++) {
+                    if (!currentLocalSelected[i]) currentLocalSelected[i] = dbTableData.seats[i - 1] || "";
+                }
+            }
+            for (let i = 1; i <= 8; i++) {
+                const v = currentLocalSelected[i];
+                if (v) localCount.set(v, (localCount.get(v) || 0) + 1);
+            }
+
+            for (let i = 1; i <= 8; i++) {
+                const selectEl = selects[i];
+                const rowEl = document.getElementById(`seat-row-${i}`);
+                const isLockedInDB = (dbTableData.seats && dbTableData.seats[i - 1] && dbTableData.seats[i - 1] !== "");
+                const currentVal = currentLocalSelected[i];
+                const opts = seatOptionEls[i];
+
+                for (let k = 0; k < opts.length; k++) {
+                    const name = peopleList[k];
+                    const o = opts[k];
+                    let removed = false;
+                    if (name !== currentVal) {
+                        if (globallyBooked.has(name) || localCount.get(name) > 0) removed = true;
+                    }
+                    if (o._removed === removed) continue;
+                    o._removed = removed;
+                    if (removed) {
+                        if (o.parentNode) o.parentNode.removeChild(o);
+                    } else if (!o.parentNode) {
+                        let next = null;
+                        for (let n = k + 1; n < opts.length; n++) {
+                            if (opts[n].parentNode === selectEl) { next = opts[n]; break; }
+                        }
+                        selectEl.insertBefore(o, next);
+                    }
+                }
+
+                if (selectEl.value !== currentVal) selectEl.value = currentVal;
+                if (rowEl) rowEl.classList.toggle('seat-filled', !!currentVal);
+
+                if (isLockedInDB) {
+                    selectEl.disabled = true;
+                    selectEl.classList.add('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
+                } else {
+                    selectEl.disabled = false;
+                    selectEl.classList.remove('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
+                }
+            }
+        };
+
+        window.openModal = function(tableId, tableLabel) {
+            if (!tablesLoaded && window.__OPEN_AT && nowMs() >= window.__OPEN_AT) {
+                Swal.fire({ icon: 'info', title: 'กำลังโหลดข้อมูล', text: 'กรุณารอสักครู่แล้วลองอีกครั้ง', confirmButtonColor: '#2563eb' });
+                return;
+            }
+            if (window.__OPEN_AT && nowMs() < window.__OPEN_AT) {
+                Swal.fire({ icon: 'info', title: 'ยังไม่ถึงเวลาเปิดจอง', text: 'ระบบจองโต๊ะจะเปิดวันอาทิตย์ที่ 27 ธันวาคม 2569 เวลา 13.00 น.', confirmButtonColor: '#2563eb' });
+                return;
+            }
+            currentSelectedTableId = tableId;
+            const dbData = allTablesData[tableId] || {};
+            const bookedCount = dbData.seats ? dbData.seats.filter(name => name.trim() !== "").length : 0;
+            const isFull = bookedCount === 8;
+
+            document.getElementById('modalTableTitle').innerText = tableLabel;
+
+            const formSection = document.getElementById('formSection');
+            const viewSection = document.getElementById('viewSection');
+            const warningText = document.getElementById('modalWarningText');
+
+            if (isFull) {
+                warningText.classList.add('hidden');
+                formSection.classList.add('hidden');
+                viewSection.classList.remove('hidden');
+
+                document.getElementById('viewTableName').innerText = (dbData.tableName && dbData.tableName.trim() !== "") ? dbData.tableName : tableLabel;
+
+                const viewList = document.getElementById('viewSeatsList');
+                let viewHtml = '';
+                for (let i = 1; i <= 8; i++) {
+                    const seatName = dbData.seats[i - 1] || '-';
+                    viewHtml += `
+                        <div class="view-seat-row" style="animation-delay:${(i - 1) * 0.04}s">
+                            <span class="seat-num">ที่นั่ง ${i} :</span>
+                            <span class="seat-name">${seatName}</span>
+                        </div>`;
+                }
+                viewList.innerHTML = viewHtml;
+
+                document.getElementById('bookingModal').classList.remove('hidden');
+                requestAnimationFrame(() => document.getElementById('bookingModal').classList.add('modal-open'));
+                return;
+            }
+
+            warningText.classList.remove('hidden');
+            viewSection.classList.add('hidden');
+            formSection.classList.remove('hidden');
+
+            const tableNameInput = document.getElementById('modalTableName');
+            tableNameInput.value = dbData.tableName || "";
+            if (dbData.tableName && dbData.tableName.trim() !== "") {
+                tableNameInput.disabled = true;
+                tableNameInput.classList.add('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
+            } else {
+                tableNameInput.disabled = false;
+                tableNameInput.classList.remove('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
+            }
+
+            for (let i = 1; i <= 8; i++) document.getElementById(`seat-${i}`).value = "";
+
+            window.refreshDropdowns(true);
+            const modalEl = document.getElementById('bookingModal');
+            modalEl.classList.remove('hidden');
+            requestAnimationFrame(() => modalEl.classList.add('modal-open'));
+            startHeartbeat();
+        };
+
+        window.closeModal = function() {
+            const modalEl = document.getElementById('bookingModal');
+            modalEl.classList.remove('modal-open');
+            setTimeout(() => modalEl.classList.add('hidden'), 200);
+            stopHeartbeat();
+            currentSelectedTableId = null;
+        };
+
+        // โต๊ะ R1 ผู้บริหาร (โหมดดูอย่างเดียว)
+        window.openVipModal = function(vipId) {
+            if (window.__OPEN_AT && nowMs() < window.__OPEN_AT) {
+                Swal.fire({ icon: 'info', title: 'ยังไม่ถึงเวลาเปิดจอง', text: 'ระบบจองโต๊ะจะเปิดวันอาทิตย์ที่ 27 ธันวาคม 2569 เวลา 13.00 น.', confirmButtonColor: '#2563eb' });
+                return;
+            }
+            const members = vipTables[vipId] || [];
+            currentSelectedTableId = null;
+
+            document.getElementById('modalTableTitle').innerText = 'โต๊ะ R1 (ผู้บริหาร)';
+            document.getElementById('modalWarningText').classList.add('hidden');
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('viewSection').classList.remove('hidden');
+            document.getElementById('viewTableName').innerText = 'คณะผู้บริหารและแขกผู้มีเกียรติ';
+
+            const viewList = document.getElementById('viewSeatsList');
+            let viewHtml = '';
+            members.forEach((name, i) => {
+                viewHtml += `
+                    <div class="view-seat-row" style="animation-delay:${i * 0.04}s">
+                        <span class="seat-num">ที่นั่ง ${i + 1} :</span>
+                        <span class="seat-name">${name}</span>
+                    </div>`;
+            });
+            viewList.innerHTML = viewHtml;
+
+            const modalEl = document.getElementById('bookingModal');
+            modalEl.classList.remove('hidden');
+            requestAnimationFrame(() => modalEl.classList.add('modal-open'));
+        };
+
+        let isConfirmingBooking = false;
+        window.confirmBooking = function() {
+            if (!currentSelectedTableId || isConfirmingBooking) return;
+            if (window.__OPEN_AT && nowMs() < window.__OPEN_AT) {
+                Swal.fire({ icon: 'info', title: 'ยังไม่ถึงเวลาเปิดจอง', text: 'ระบบจองโต๊ะจะเปิดวันอาทิตย์ที่ 27 ธันวาคม 2569 เวลา 13.00 น.', confirmButtonColor: '#2563eb' });
+                return;
+            }
+
+            for (let i = 1; i <= 8; i++) {
+                if (!document.getElementById(`seat-${i}`).value) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'เลือกผู้นั่งไม่ครบ 8 คน',
+                        text: 'กรุณาเลือกให้ครบ 8 คนก่อนกดบันทึก',
+                        confirmButtonColor: '#2563eb'
+                    });
+                    return;
+                }
+            }
+
+            Swal.fire({
+                title: 'ยืนยันการจองโต๊ะ?',
+                text: 'ข้อมูลตำแหน่งที่นั่งและชื่อโต๊ะที่บันทึกแล้ว จะไม่สามารถแก้ไขได้อีก!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#2563eb',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'ยืนยันบันทึก',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const seatsArray = [];
+                    for (let i = 1; i <= 8; i++) seatsArray.push(document.getElementById(`seat-${i}`).value);
+
+                    const tableName = document.getElementById('modalTableName').value.trim();
+                    const myTableId = currentSelectedTableId;
+                    const myTableRef = ref(db, DB_PATH);
+                    isConfirmingBooking = true;
+
+                    runTransaction(myTableRef, (cur) => {
+                        cur = cur || {};
+                        const existing = cur[myTableId];
+                        if (existing && existing.seats && existing.seats.some(n => n && n.trim() !== "")) {
+                            return;
+                        }
+                        for (const [tid, tdata] of Object.entries(cur)) {
+                            if (tid === myTableId || !tdata || !tdata.seats) continue;
+                            if (tdata.seats.some(n => n && seatsArray.includes(n))) return;
+                        }
+                        cur[myTableId] = Object.assign({}, cur[myTableId] || {}, { seats: seatsArray, tableName: tableName });
+                        return cur;
+                    }).then((result) => {
+                        if (!result.committed) {
+                            const data = result.snapshot.val() || {};
+                            const myLatest = data[myTableId];
+                            if (myLatest && myLatest.seats && myLatest.seats.some(n => n && n.trim() !== "")) {
+                                allTablesData = data;
+                                closeModal();
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'โต๊ะนี้ถูกบันทึกไปแล้ว',
+                                    text: 'มีอีกเครื่องหนึ่งกดยืนยันโต๊ะนี้ไปก่อนหน้าคุณเสี้ยววินาที กรุณาเปิดโต๊ะนี้ใหม่เพื่อดูรายชื่อที่บันทึกไว้',
+                                    confirmButtonColor: '#e11d48'
+                                });
+                                return;
+                            }
+
+                            const conflictTableLabels = new Set();
+                            for (let i = 1; i <= 8; i++) {
+                                const sel = document.getElementById(`seat-${i}`);
+                                const val = sel.value;
+                                if (!val) continue;
+                                const owner = Object.entries(data).find(([tid, t]) => tid !== myTableId && t && t.seats && t.seats.includes(val));
+                                if (owner) {
+                                    const [tid, tdata] = owner;
+                                    const label = (tdata.tableName && tdata.tableName.trim() !== "") ? tdata.tableName : (tableLabelById[tid] || tid);
+                                    conflictTableLabels.add(label);
+                                    sel.value = '';
+                                }
+                            }
+                            allTablesData = data;
+                            window.refreshDropdowns(false);
+
+                            const labelsText = Array.from(conflictTableLabels).join(', ');
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'มีรายชื่อถูกจองไปแล้ว',
+                                html: labelsText
+                                    ? `มีรายชื่อที่คุณเลือก จองโต๊ะที่ <b>${labelsText}</b> แล้ว<br>กรุณาเลือกคนใหม่ในช่องที่ว่างแล้วบันทึกอีกครั้ง`
+                                    : 'มีบางรายชื่อถูกโต๊ะอื่นจองตัดหน้าไปก่อน กรุณาเลือกคนใหม่ในช่องที่ว่างแล้วบันทึกอีกครั้ง',
+                                confirmButtonColor: '#e11d48'
+                            });
+                            return;
+                        }
+                        closeModal();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'จองโต๊ะสำเร็จ!',
+                            text: 'ระบบได้บันทึกข้อมูลของคุณเรียบร้อยแล้ว',
+                            confirmButtonColor: '#2563eb'
+                        });
+                    }).catch((error) => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+                            confirmButtonColor: '#e11d48'
+                        });
+                    }).finally(() => {
+                        isConfirmingBooking = false;
+                    });
+                } else {
+                    isConfirmingBooking = false;
+                }
+            });
+        };
+
+        // ===== ระบบค้นหารายชื่อ =====
+        let locateTableId = null, locateTimer = null, searchCloseTimer = null, searchOpen = false;
+        const SEARCH_MAX = 40;
+
+        function normName(s) {
+            return String(s == null ? '' : s).normalize('NFC').toLowerCase().replace(/[\s\u200b-\u200d\ufeff]+/g, '');
+        }
+        function escHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function buildSearchIndex() {
+            const rows = [];
+            const seated = new Set();
+            Object.keys(vipTables).forEach(vid => {
+                vipTables[vid].forEach((name, i) => {
+                    if (!name || !name.trim() || name.trim() === 'ว่าง') return;
+                    rows.push({ name, key: normName(name), tid: vid, seat: i + 1, zone: 'โซนฝั่งขวา (ผู้บริหาร)', label: `โต๊ะ ${vid}`, custom: 'ผู้บริหาร' });
+                    seated.add(normName(name));
+                });
+            });
+            leftTables.concat(rightTables).forEach(t => {
+                const d = allTablesData[t.id];
+                if (!d || !d.seats) return;
+                const custom = (d.tableName || '').trim();
+                Object.keys(d.seats).forEach(k => {
+                    const name = d.seats[k];
+                    if (!name || !String(name).trim()) return;
+                    rows.push({ name, key: normName(name), tid: t.id, seat: Number(k) + 1, zone: t.id.charAt(0) === 'L' ? 'โซนฝั่งซ้าย' : 'โซนฝั่งขวา', label: t.label, custom });
+                    seated.add(normName(name));
+                });
+            });
+            return { rows, seated };
+        }
+
+        function markMatch(name, q) {
+            let norm = '';
+            const map = [];
+            for (let i = 0; i < name.length; i++) {
+                const n = normName(name[i]);
+                for (let j = 0; j < n.length; j++) { norm += n[j]; map.push(i); }
+            }
+            const at = norm.indexOf(q);
+            if (at < 0) return escHtml(name);
+            const st = map[at], en = map[at + q.length - 1] + 1;
+            return escHtml(name.slice(0, st)) + '<mark class="search-mark">' + escHtml(name.slice(st, en)) + '</mark>' + escHtml(name.slice(en));
+        }
+
+        function renderSearch() {
+            const input = document.getElementById('searchInput');
+            const box = document.getElementById('searchResults');
+            const summary = document.getElementById('searchSummary');
+            document.getElementById('searchClear').classList.toggle('hidden', input.value === '');
+            const q = normName(input.value);
+            if (!q) {
+                summary.textContent = '';
+                box.innerHTML = '<div class="text-center text-slate-400 text-sm py-8 px-4">พิมพ์ชื่อหรือนามสกุล เพื่อดูว่านั่งโต๊ะไหน<br><span class="text-xs">ไม่ต้องพิมพ์คำนำหน้าก็ได้</span></div>';
+                return;
+            }
+            const { rows, seated } = buildSearchIndex();
+            const hits = rows.filter(r => r.key.includes(q));
+            const unbooked = [];
+            const seen = new Set();
+            peopleList.forEach(name => {
+                const k = normName(name);
+                if (!k.includes(q) || seated.has(k) || seen.has(k)) return;
+                seen.add(k);
+                unbooked.push(name);
+            });
+            const total = hits.length + unbooked.length;
+            if (!total) {
+                summary.textContent = '';
+                box.innerHTML = '<div class="text-center text-slate-500 text-sm py-8 px-4">ไม่พบรายชื่อที่ตรงกับ “' + escHtml(input.value.trim()) + '”<br><span class="text-xs text-slate-400">ลองพิมพ์เฉพาะชื่อหรือนามสกุล</span></div>';
+                return;
+            }
+            let html = '';
+            let shown = 0;
+            for (const h of hits) {
+                if (shown++ >= SEARCH_MAX) break;
+                html += `<button type="button" data-tid="${escHtml(h.tid)}" class="w-full text-left flex items-center gap-3 p-3 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 active:scale-[0.99] transition-colors">
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-sm md:text-base font-medium text-slate-900 break-words">${markMatch(h.name, q)}</span>
+                        <span class="block text-xs text-slate-500 mt-0.5">${h.zone} · ที่นั่ง ${h.seat}</span>
+                    </span>
+                    <span class="shrink-0 min-w-0 max-w-[42%] flex flex-col items-center gap-1">
+                        <span class="px-3 py-1 rounded-full bg-blue-700 text-yellow-300 text-sm font-semibold whitespace-nowrap">${escHtml(h.label)}</span>
+                        ${h.custom ? `<span class="text-[0.65rem] text-slate-500 max-w-full truncate">${escHtml(h.custom)}</span>` : ''}
+                    </span>
+                </button>`;
+            }
+            for (const name of unbooked) {
+                if (shown++ >= SEARCH_MAX) break;
+                html += `<div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                    <span class="min-w-0 flex-1 text-sm md:text-base text-slate-700 break-words">${markMatch(name, q)}</span>
+                    <span class="shrink-0 px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-xs whitespace-nowrap">ยังไม่ได้เลือกโต๊ะ</span>
+                </div>`;
+            }
+            box.innerHTML = html;
+            summary.textContent = `พบ ${total} รายชื่อ` + (total > SEARCH_MAX ? ` (แสดง ${SEARCH_MAX} รายการแรก พิมพ์เพิ่มเพื่อกรอง)` : '') + (hits.length ? ' · แตะรายการเพื่อดูตำแหน่งบนแผนผัง' : '');
+        }
+
+        function refreshSearchIfOpen() { if (searchOpen) renderSearch(); }
+
+        function clearLocate() {
+            clearTimeout(locateTimer);
+            if (locateTableId) {
+                const old = document.getElementById(`table-${locateTableId}`);
+                if (old) old.classList.remove('table-locate');
+            }
+            locateTableId = null;
+        }
+
+        function scrollToEl(el) {
+            const zone = el.closest('.zone-scroll');
+            const er = el.getBoundingClientRect();
+            if (zone && zone.scrollHeight > zone.clientHeight + 1 && getComputedStyle(zone).overflowY !== 'visible') {
+                const zr = zone.getBoundingClientRect();
+                const top = zone.scrollTop + (er.top - zr.top) - (zone.clientHeight - er.height) / 2;
+                zone.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: Math.max(0, window.scrollY + er.top - (window.innerHeight - er.height) / 2), behavior: 'smooth' });
+            }
+        }
+
+        window.openSearch = function() {
+            if (window.__OPEN_AT && nowMs() < window.__OPEN_AT) {
+                Swal.fire({ icon: 'info', title: 'ยังไม่ถึงเวลาเปิดจอง', text: 'ระบบจองโต๊ะจะเปิดวันอาทิตย์ที่ 27 ธันวาคม 2569 เวลา 13.00 น.', confirmButtonColor: '#2563eb' });
+                return;
+            }
+            if (!tablesLoaded) {
+                Swal.fire({ icon: 'info', title: 'กำลังโหลดข้อมูล', text: 'กรุณารอสักครู่แล้วลองอีกครั้ง', confirmButtonColor: '#2563eb' });
+                return;
+            }
+            clearLocate();
+            const modal = document.getElementById('searchModal');
+            const input = document.getElementById('searchInput');
+            clearTimeout(searchCloseTimer);
+            modal.classList.remove('hidden');
+            searchOpen = true;
+            renderSearch();
+            requestAnimationFrame(() => modal.classList.add('modal-open'));
+            input.focus({ preventScroll: true });
+            input.select();
+        };
+
+        window.closeSearch = function() {
+            if (!searchOpen) return;
+            searchOpen = false;
+            const modal = document.getElementById('searchModal');
+            modal.classList.remove('modal-open');
+            clearTimeout(searchCloseTimer);
+            searchCloseTimer = setTimeout(() => modal.classList.add('hidden'), 200);
+            document.getElementById('searchInput').blur();
+        };
+
+        window.locateTable = function(tid) {
+            const el = document.getElementById(`table-${tid}`);
+            if (!el) return;
+            window.closeSearch();
+            clearLocate();
+            locateTableId = tid;
+            el.classList.add('table-locate');
+            setTimeout(() => scrollToEl(el), 250);
+            locateTimer = setTimeout(clearLocate, 6000);
+        };
+
+        document.getElementById('searchInput').addEventListener('input', renderSearch);
+        document.getElementById('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+        document.getElementById('searchClear').addEventListener('click', () => {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            renderSearch();
+            input.focus({ preventScroll: true });
+        });
+        document.getElementById('searchResults').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-tid]');
+            if (btn) window.locateTable(btn.dataset.tid);
+        });
+        document.getElementById('searchModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) window.closeSearch(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeSearch(); });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible' || !currentSelectedTableId) return;
+            window.refreshDropdowns(false);
+        });
+
+        window.addEventListener('bookingopen', startRealtime);
+        if (window.__opened) startRealtime();
+    </script>
+</body>
+</html>
