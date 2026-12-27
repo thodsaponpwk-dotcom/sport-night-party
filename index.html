@@ -353,7 +353,7 @@
     <div id="splashScreen">
         <canvas id="splashSparkle" aria-hidden="true"></canvas>
         <!-- เปลี่ยน path รูปแบนเนอร์งาน Sport Night Party ได้ที่นี่ -->
-        <img src="img/banner.jpg" alt="Sport Night Party นักกีฬาในฝัน" onerror="this.style.display='none'">
+        <img src="img/banner.png" alt="Sport Night Party นักกีฬาในฝัน" onerror="this.style.display='none'">
         <div class="splash-loader" id="splashLoader">
             <span class="splash-spinner"></span>
             <span>กำลังโหลดผังโต๊ะ Sport Night Party...</span>
@@ -915,6 +915,7 @@
         let allTablesData = {};
         let syncTimer = null;
         const tableLabelById = {};
+        const activeTableIds = new Set([...leftTables, ...rightTables].map(t => t.id));
 
         // ฟังก์ชันคำนวณตำแหน่งกริด 6 คอลัมน์ แบบ 3 - 3 - 2 (แถวล่างอยู่ตรงกลาง)
         function get332Pos(slotIndex) {
@@ -1057,7 +1058,7 @@
         function getGloballyBookedPeople() {
             let booked = new Set();
             for (const [tableId, tableData] of Object.entries(allTablesData)) {
-                if (tableId === currentSelectedTableId) continue;
+                if (!activeTableIds.has(tableId) || tableId === currentSelectedTableId) continue;
                 if (tableData && tableData.seats) {
                     tableData.seats.forEach(name => { if (name) booked.add(name); });
                 }
@@ -1288,7 +1289,7 @@
                             return;
                         }
                         for (const [tid, tdata] of Object.entries(cur)) {
-                            if (tid === myTableId || !tdata || !tdata.seats) continue;
+                            if (!activeTableIds.has(tid) || tid === myTableId || !tdata || !tdata.seats) continue;
                             if (tdata.seats.some(n => n && seatsArray.includes(n))) return;
                         }
                         cur[myTableId] = Object.assign({}, cur[myTableId] || {}, { seats: seatsArray, tableName: tableName });
@@ -1314,7 +1315,7 @@
                                 const sel = document.getElementById(`seat-${i}`);
                                 const val = sel.value;
                                 if (!val) continue;
-                                const owner = Object.entries(data).find(([tid, t]) => tid !== myTableId && t && t.seats && t.seats.includes(val));
+                                const owner = Object.entries(data).find(([tid, t]) => activeTableIds.has(tid) && tid !== myTableId && t && t.seats && t.seats.includes(val));
                                 if (owner) {
                                     const [tid, tdata] = owner;
                                     const label = (tdata.tableName && tdata.tableName.trim() !== "") ? tdata.tableName : (tableLabelById[tid] || tid);
